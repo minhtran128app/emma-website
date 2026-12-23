@@ -1,6 +1,6 @@
 /*
  * dem.js — đếm trên trang landing Emma (Product - Chi so do luong 21-12, các dòng [GHI MỚI]).
- * Bản nháp 21/12/2026, CHƯA gắn vào trang nào. Hướng dẫn: emma-manifestation/docs/launch/do-landing.md
+ * Gắn vào trang chủ từ 23/12/2026. Hướng dẫn: emma-manifestation/docs/launch/do-landing.md
  *
  * Đếm (PostHog, máy chủ EU, cùng dự án với app):
  *   landing_view          mỗi lần mở trang, kèm nguồn (?ref=threads, ?ref=uni-linhle…; không có = "khong-ro")
@@ -19,7 +19,7 @@
   'use strict';
 
   // Khoá dự án PostHog (loại khoá công khai, giống EXPO_PUBLIC_POSTHOG_KEY của app). Founder/Tech điền khi mở trang.
-  var POSTHOG_KEY = '';
+  var POSTHOG_KEY = 'phc_BFZtavZcdD6xXfXqzEUibPuqE43kNyh7aPem6aAp87mW';
   var POSTHOG_HOST = 'https://eu.i.posthog.com';
   var POSTHOG_ASSETS = 'https://eu-assets.i.posthog.com/static/array.js';
 
@@ -56,6 +56,7 @@
     if (ready && window.posthog) window.posthog.capture(event, props);
     else queue.push([event, props]);
   }
+  if (!/(^|\.)emmamanifest\.com$/.test(location.hostname) && location.search.indexOf('thu-dem') < 0) POSTHOG_KEY = '';
   if (POSTHOG_KEY) {
     var s = document.createElement('script');
     s.async = true;
@@ -71,6 +72,10 @@
         capture_pageleave: false,
         disable_session_recording: true,
         disable_surveys: true,
+        capture_performance: false,
+        capture_dead_clicks: false,
+        capture_heatmaps: false,
+        disable_external_dependency_loading: true,
         advanced_disable_feature_flags: true,
       });
       ready = true;

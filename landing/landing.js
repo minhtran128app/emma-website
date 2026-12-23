@@ -9,6 +9,18 @@
   fetch('/u/members.json').then(function (r) { return r.json(); }).then(function (data) {
     var m = data.members.filter(function (x) { return key(x.code) === ref; })[0];
     if (!m) return;
+    // Đếm lượt mở link của người giới thiệu, giống trang /u/ (1 lần mỗi phiên, không lưu IP hay thiết bị).
+    try {
+      if (/(^|\.)emmamanifest\.com$/.test(location.hostname) && !sessionStorage.getItem('emma-click-' + m.code)) {
+        sessionStorage.setItem('emma-click-' + m.code, '1');
+        var K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im93cWF5enNzY3F5cGVvdWxybnlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE2ODM2ODUsImV4cCI6MjA5NzI1OTY4NX0.HmFFwhFHB6g46zTIH0yZIYyw733MjlcVakrV6QlC260';
+        fetch('https://owqayzsscqypeoulrnyd.supabase.co/rest/v1/rpc/record_link_click', {
+          method: 'POST', keepalive: true,
+          headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_code: m.code, p_platform: os === 'ios' || os === 'android' ? os : 'other' })
+        }).catch(function () {});
+      }
+    } catch (e) {}
     var inv = document.getElementById('invite');
     inv.textContent = m.name + ' mời bạn trải nghiệm Emma'; inv.hidden = false;
     // Link tải mang mã người giới thiệu, giống trang /u/ (Android tự điền mã, iPhone dán).
