@@ -117,7 +117,7 @@
         io.unobserve(en.target);
         capture('landing_section_view', { section: name });
       });
-    }, { threshold: 0.4 });
+    }, { rootMargin: '-50% 0px -50% 0px' }); // tính khi phần đó chạm giữa màn hình (phần dài hơn màn hình vẫn đếm được)
     Array.prototype.forEach.call(sections, function (el) { io.observe(el); });
   }
 

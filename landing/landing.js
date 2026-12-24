@@ -3,6 +3,40 @@
 (function () {
   var d = window.emmaDem || {}, os = d.os;
   if (os === 'ios' || os === 'android') document.body.classList.add('is-' + os);
+  // Thanh nút tải cuối màn hình (điện thoại): chỉ hiện khi không có nút tải nào khác đang trên màn hình.
+  var dock = document.getElementById('dock');
+  if (dock && 'IntersectionObserver' in window) {
+    var seen = [];
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var i = seen.indexOf(e.target);
+        if (e.isIntersecting && i < 0) seen.push(e.target);
+        if (!e.isIntersecting && i >= 0) seen.splice(i, 1);
+      });
+      dock.classList.toggle('on', !seen.length);
+    });
+    each('main .dl', function (x) { io.observe(x); });
+  }
+  // Máy nghe thử có màu của Emma; trình duyệt tắt JavaScript thì vẫn còn thanh nghe mặc định.
+  var pl = document.getElementById('player');
+  if (pl) {
+    var au = pl.querySelector('audio'), bt = pl.querySelector('button'), tr = pl.querySelector('.track');
+    var bar = tr.querySelector('i'), note = tr.querySelector('small');
+    var mmss = function (t) { t = Math.floor(t || 0); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); };
+    au.removeAttribute('controls'); au.style.display = 'none'; bt.hidden = false; tr.hidden = false;
+    bt.addEventListener('click', function () {
+      if (!au.paused) { au.pause(); return; }
+      var p = au.play();
+      if (p && p.catch) p.catch(function () { note.textContent = 'Chưa phát được, bạn thử lại nhé'; });
+    });
+    au.addEventListener('play', function () { pl.classList.add('on'); bt.setAttribute('aria-label', 'Tạm dừng'); });
+    au.addEventListener('pause', function () { pl.classList.remove('on'); bt.setAttribute('aria-label', 'Nghe tiếp'); });
+    au.addEventListener('timeupdate', function () {
+      if (!au.duration) return;
+      bar.style.width = (au.currentTime / au.duration * 100) + '%';
+      note.textContent = mmss(au.currentTime) + ' / ' + mmss(au.duration);
+    });
+  }
   var key = function (s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
   var ref = key(d.ref);
   if (ref.indexOf('uni') !== 0) return;
