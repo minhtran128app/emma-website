@@ -1,4 +1,4 @@
-/* Landing: hiện nút đúng loại máy; khách từ link người giới thiệu (?ref=unilinhle hoặc uni-linhle) thấy lời mời + mã.
+/* Landing: hiện nút đúng loại máy; khách từ link người giới thiệu (?ref=uni-linhle, ?ref=koc-ten) thấy lời mời + mã.
    Danh sách người giới thiệu: /u/members.json. Không dùng cookie. */
 (function () {
   var d = window.emmaDem || {}, os = d.os;
@@ -39,7 +39,8 @@
   }
   var key = function (s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
   var ref = key(d.ref);
-  if (ref.indexOf('uni') !== 0) return;
+  // Mã của ai cũng được (UNI-… của UniSoul, KOC-… của Emma), miễn có tên trong members.json; nguồn khác (threads, …) thì thôi.
+  if (!ref || ref === 'khongro') return;
   fetch('/u/members.json').then(function (r) { return r.json(); }).then(function (data) {
     var m = data.members.filter(function (x) { return key(x.code) === ref; })[0];
     if (!m) return;
